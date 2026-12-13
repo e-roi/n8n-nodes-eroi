@@ -144,6 +144,26 @@ export function signatureIsValid(
 }
 
 /**
+ * Whether a delivery may start the workflow. With the secret of the
+ * subscription, the raw body and a valid, recent signature are required: a call
+ * without the raw body, without X-Eroi-Signature or X-Eroi-Timestamp, wrongly
+ * signed or older than 5 minutes is refused. Without a stored secret there is
+ * nothing to check against, so the delivery is accepted, as before.
+ */
+export function deliveryIsAccepted(
+	secret: string,
+	rawBody: unknown,
+	signature: unknown,
+	timestamp: unknown,
+	nowMs: number = Date.now(),
+): boolean {
+	if (!secret) return true;
+	if (!Buffer.isBuffer(rawBody) && typeof rawBody !== 'string') return false;
+	if (rawBody.length === 0) return false;
+	return signatureIsValid(secret, rawBody, signature, timestamp, nowMs);
+}
+
+/**
  * Marketing emails option of the node ("accepted" or "unsubscribed") as the
  * API field: true records the consent, false the unsubscribe. Anything else:
  * not sent, nothing changes in e-roi.

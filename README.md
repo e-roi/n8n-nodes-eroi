@@ -37,7 +37,7 @@ Pick one event. When the workflow is activated, the node subscribes its webhook 
 | Online Store Sale | An order from a connected online store is paid |
 | Task Created | A task is scheduled on a deal |
 
-Every delivery is signed with HMAC-SHA256 (`X-Eroi-Signature: sha256=...`) using the secret of the subscription, and the node refuses calls with a wrong signature. The item has the record fields plus `event_type`, `event_id` (use it to deduplicate) and `test` (true for test events sent from the e-roi panel).
+Every delivery is signed with HMAC-SHA256 (`X-Eroi-Signature: sha256=...`) over `<X-Eroi-Timestamp>.<raw body>` using the secret of the subscription, and the node refuses (401) calls that are unsigned, wrongly signed or older than 5 minutes. The item has the record fields plus `event_type`, `event_id` (use it to deduplicate) and `test` (true for test events sent from the e-roi panel).
 
 ## e-roi actions
 

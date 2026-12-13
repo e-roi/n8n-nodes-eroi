@@ -10,7 +10,7 @@ import {
 	type JsonObject,
 } from 'n8n-workflow';
 import { eroiApiRequest } from '../Eroi/GenericFunctions';
-import { EVENTS, signatureIsValid, webhookItem } from '../Eroi/helpers';
+import { EVENTS, deliveryIsAccepted, webhookItem } from '../Eroi/helpers';
 
 /** True only when e-roi answered 404: the subscription does not exist (any more). */
 function isNotFound(error: unknown): boolean {
@@ -134,8 +134,9 @@ export class EroiTrigger implements INodeType {
 		const request = this.getRequestObject() as unknown as { rawBody?: Buffer | string };
 		const secret = String(this.getWorkflowStaticData('node').secret ?? '');
 		const headers = this.getHeaderData();
-		// With the secret of this subscription, an unsigned, wrongly signed or old (replayed) call is refused.
-		if (secret && request.rawBody && !signatureIsValid(secret, request.rawBody, headers['x-eroi-signature'], headers['x-eroi-timestamp'])) {
+		// With the secret of this subscription, a call without the raw body or the signature,
+		// wrongly signed or old (replayed) is refused.
+		if (!deliveryIsAccepted(secret, request.rawBody, headers['x-eroi-signature'], headers['x-eroi-timestamp'])) {
 			const response = this.getResponseObject();
 			response.status(401).json({ message: 'Invalid signature' });
 			return { noWebhookResponse: true };

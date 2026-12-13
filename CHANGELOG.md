@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.4
+
+- e-roi Trigger: when the subscription has a secret, a call without the raw body, without `X-Eroi-Signature` or `X-Eroi-Timestamp` is refused with 401, like a wrongly signed or old one. Before, a call missing the raw body or the signature was let through.
+
 ## 0.2.3
 
 - e-roi Trigger: when the workflow is activated, only a 404 from e-roi is read as "the subscription no longer exists". Any other failure (invalid API key, network error, 5xx, a subscription that could not be turned back on) is logged and shown to the user, and the subscription id and its secret are kept, so a second subscription is no longer created while the first one is still active.
